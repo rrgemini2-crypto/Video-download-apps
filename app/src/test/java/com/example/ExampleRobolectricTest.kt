@@ -44,7 +44,7 @@ class ExampleRobolectricTest {
       UrlAnalyzer.identifyPlatform("https://archive.org/details/Popeye_forPresident"),
     )
     assertEquals(
-      VideoPlatform.DIRECT_MEDIA,
+      VideoPlatform.DIRECT_MP4,
       UrlAnalyzer.identifyPlatform("https://cdn.example.com/sample/movie.mp4"),
     )
   }

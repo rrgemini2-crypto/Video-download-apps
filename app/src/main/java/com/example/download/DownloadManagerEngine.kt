@@ -36,12 +36,12 @@ class DownloadManagerEngine(
   private val repository: DownloadRepository,
   private val storageManager: VideoStorageManager,
   private val notificationHelper: DownloadNotificationHelper,
-) {
+) : VideoDownloadManager {
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
   private val schedulerMutex = Mutex()
   private val workManager: WorkManager by lazy { WorkManager.getInstance(context) }
 
-  suspend fun enqueueDownload(
+  override suspend fun enqueueDownload(
     metadata: VideoMetadata,
     quality: VideoQualityOption,
   ): EnqueueResult {
@@ -86,14 +86,14 @@ class DownloadManagerEngine(
     return EnqueueResult.Enqueued(id)
   }
 
-  suspend fun pauseDownload(downloadId: String) {
+  override suspend fun pauseDownload(downloadId: String) {
     repository.updateStatus(downloadId, DownloadStatus.PAUSED)
     workManager.cancelUniqueWork(uniqueWorkName(downloadId))
     notificationHelper.cancelProgressNotification(downloadId)
     scheduleNextQueuedDownloads()
   }
 
-  suspend fun resumeDownload(downloadId: String) {
+  override suspend fun resumeDownload(downloadId: String) {
     val entity = repository.getById(downloadId) ?: return
     if (!storageManager.hasEnoughSpace((entity.fileSize - entity.downloadedBytes).coerceAtLeast(0L))) {
       repository.updateStatus(
@@ -109,11 +109,11 @@ class DownloadManagerEngine(
     scheduleNextQueuedDownloads()
   }
 
-  suspend fun retryDownload(downloadId: String) {
+  override suspend fun retryDownload(downloadId: String) {
     resumeDownload(downloadId)
   }
 
-  suspend fun cancelDownload(downloadId: String) {
+  override suspend fun cancelDownload(downloadId: String) {
     repository.updateStatus(downloadId, DownloadStatus.CANCELLED)
     workManager.cancelUniqueWork(uniqueWorkName(downloadId))
     notificationHelper.cancelProgressNotification(downloadId)
@@ -126,7 +126,7 @@ class DownloadManagerEngine(
     scope.launch { scheduleNextQueuedDownloads() }
   }
 
-  suspend fun scheduleNextQueuedDownloads() =
+  override suspend fun scheduleNextQueuedDownloads() =
     schedulerMutex.withLock {
       val settings = repository.getCurrentSettings()
       val maxConcurrent = settings.maxSimultaneousDownloads.coerceIn(1, 5)
@@ -140,7 +140,7 @@ class DownloadManagerEngine(
       }
     }
 
-  suspend fun recoverOnStartup() {
+  override suspend fun recoverOnStartup() {
     repository.synchronizeLibraryWithStorage()
 
     val downloading = dao.getDownloadingList()

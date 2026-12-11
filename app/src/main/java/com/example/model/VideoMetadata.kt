@@ -11,58 +11,62 @@ enum class VideoPlatform(
   YOUTUBE(
     displayName = "YouTube",
     permitsDirectExtraction = false,
-    complianceNoteEn =
-      "YouTube streams are protected by platform terms and technical restrictions. Unauthorized stream extraction is disabled. Use direct MP4/WebM links or open-access media archives.",
-    complianceNoteBn =
-      "YouTube ভিডিও প্ল্যাটফর্মের নীতিমালা ও সুরক্ষার কারণে সরাসরি ডাউনলোড সমর্থিত নয়। অনুমোদিত ওপেন-অ্যাক্সেস বা সরাসরি MP4 লিংক ব্যবহার করুন।",
+    complianceNoteEn = "This YouTube video does not have an authorized downloadable source.",
+    complianceNoteBn = "এই YouTube ভিডিওটির জন্য কোনো অনুমোদিত ডাউনলোডযোগ্য উৎস পাওয়া যায়নি।",
   ),
   FACEBOOK(
     displayName = "Facebook",
     permitsDirectExtraction = false,
-    complianceNoteEn =
-      "Facebook protects media streams behind authentication and platform rules. Unauthorized extraction is not permitted.",
-    complianceNoteBn =
-      "Facebook মিডিয়া স্ট্রিম প্ল্যাটফর্মের নীতিমালা দ্বারা সুরক্ষিত। অনুমোদনহীন ডাউনলোড সমর্থিত নয়।",
+    complianceNoteEn = "Unable to access an authorized downloadable media source.",
+    complianceNoteBn = "অনুমোদিত ডাউনলোডযোগ্য মিডিয়া উৎসে প্রবেশ করা যায়নি।",
   ),
   INSTAGRAM(
     displayName = "Instagram",
     permitsDirectExtraction = false,
-    complianceNoteEn =
-      "Instagram reels and posts require platform authorization and cannot be extracted without permission.",
-    complianceNoteBn =
-      "Instagram রিল ও পোস্ট অনুমোদন ছাড়া সরাসরি ডাউনলোড করা যায় না।",
+    complianceNoteEn = "This media is unavailable for authorized downloading.",
+    complianceNoteBn = "এই মিডিয়াটি অনুমোদিত ডাউনলোডের জন্য উপলব্ধ নয়।",
   ),
   TIKTOK(
     displayName = "TikTok",
     permitsDirectExtraction = false,
-    complianceNoteEn =
-      "TikTok restricts automated stream extraction without official partner access.",
-    complianceNoteBn =
-      "TikTok অনুমোদিত API ছাড়া সরাসরি ভিডিও ডাউনলোড সমর্থন করে না।",
+    complianceNoteEn = "No permitted downloadable media source is available.",
+    complianceNoteBn = "কোনো অনুমোদিত ডাউনলোডযোগ্য মিডিয়া উৎস উপলব্ধ নেই।",
   ),
   VIMEO(
     displayName = "Vimeo",
     permitsDirectExtraction = false,
     complianceNoteEn =
-      "Vimeo videos are protected unless the creator provides an authorized direct download MP4 link.",
+      "This Vimeo video does not provide an authorized downloadable stream via public API.",
     complianceNoteBn =
-      "Vimeo ভিডিও সরাসরি ডাউনলোড করার জন্য নির্মাতার অনুমোদিত MP4 লিংক প্রয়োজন।",
+      "এই Vimeo ভিডিওটির জন্য অনুমোদিত সরাসরি ডাউনলোড লিংক পাওয়া যায়নি।",
   ),
   DAILYMOTION(
     displayName = "Dailymotion",
     permitsDirectExtraction = false,
     complianceNoteEn =
-      "Dailymotion streams are protected by platform policies and cannot be extracted directly.",
+      "This Dailymotion video does not have an authorized downloadable source.",
     complianceNoteBn =
-      "Dailymotion স্ট্রিম প্ল্যাটফর্মের নীতিমালার কারণে সরাসরি ডাউনলোডযোগ্য নয়।",
+      "এই Dailymotion ভিডিওটির কোনো অনুমোদিত ডাউনলোডযোগ্য উৎস নেই।",
   ),
   X_TWITTER(
-    displayName = "X",
+    displayName = "X (Twitter)",
     permitsDirectExtraction = false,
     complianceNoteEn =
-      "X (Twitter) media streams require authorized API access and are not extracted directly.",
+      "This X (Twitter) post does not provide an authorized direct media download.",
     complianceNoteBn =
-      "X (Twitter) মিডিয়া সরাসরি ডাউনলোড করতে অনুমোদিত API অ্যাক্সেস প্রয়োজন।",
+      "এই X (Twitter) পোস্টে অনুমোদিত সরাসরি ডাউনলোডযোগ্য মিডিয়া পাওয়া যায়নি।",
+  ),
+  DIRECT_MP4(
+    displayName = "Direct MP4",
+    permitsDirectExtraction = true,
+    complianceNoteEn = "Download source detected. Select your preferred available quality.",
+    complianceNoteBn = "ডাউনলোড উৎস শনাক্ত হয়েছে। আপনার পছন্দের উপলব্ধ কোয়ালিটি নির্বাচন করুন।",
+  ),
+  DIRECT_WEBM(
+    displayName = "Direct WebM",
+    permitsDirectExtraction = true,
+    complianceNoteEn = "Download source detected. Select your preferred available quality.",
+    complianceNoteBn = "WebM ডাউনলোড উৎস শনাক্ত হয়েছে। আপনার পছন্দের উপলব্ধ কোয়ালিটি নির্বাচন করুন।",
   ),
   ARCHIVE_ORG(
     displayName = "Internet Archive",
@@ -79,8 +83,8 @@ enum class VideoPlatform(
   DIRECT_MEDIA(
     displayName = "Direct Media",
     permitsDirectExtraction = true,
-    complianceNoteEn = "Direct authorized downloadable media URL verified via HTTP headers.",
-    complianceNoteBn = "HTTP হেডারের মাধ্যমে যাচাইকৃত সরাসরি ডাউনলোডযোগ্য ভিডিও লিংক।",
+    complianceNoteEn = "Download source detected. Select your preferred available quality.",
+    complianceNoteBn = "ডাউনলোড উৎস শনাক্ত হয়েছে। আপনার পছন্দের উপলব্ধ কোয়ালিটি নির্বাচন করুন।",
   ),
 }
 
@@ -106,6 +110,8 @@ data class VideoMetadata(
   val sourceName: String,
   val platform: VideoPlatform,
   val qualities: List<VideoQualityOption>,
+  val statusMessageEn: String = platform.complianceNoteEn,
+  val statusMessageBn: String = platform.complianceNoteBn,
 )
 
 sealed interface UrlAnalysisResult {
@@ -116,5 +122,6 @@ sealed interface UrlAnalysisResult {
     val detectedPlatform: VideoPlatform? = null,
     val previewTitle: String? = null,
     val previewThumbnail: String? = null,
+    val previewDurationMs: Long = 0L,
   ) : UrlAnalysisResult
 }

@@ -7,6 +7,7 @@ import com.example.data.repository.DownloadRepository
 import com.example.data.storage.VideoStorageManager
 import com.example.download.DownloadManagerEngine
 import com.example.download.DownloadNotificationHelper
+import com.example.download.VideoDownloadManager
 import com.example.network.MediaMetadataResolver
 import com.example.network.NetworkMonitor
 import kotlinx.coroutines.CoroutineScope
@@ -39,10 +40,12 @@ class ClipVaultApplication : Application() {
       notificationHelper = notificationHelper,
     )
   }
+  val videoDownloadManager: VideoDownloadManager
+    get() = downloadManagerEngine
 
   override fun onCreate() {
     super.onCreate()
     notificationHelper.ensureChannels()
-    applicationScope.launch { downloadManagerEngine.recoverOnStartup() }
+    applicationScope.launch { videoDownloadManager.recoverOnStartup() }
   }
 }

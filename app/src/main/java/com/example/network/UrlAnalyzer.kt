@@ -27,16 +27,29 @@ object UrlAnalyzer {
     return (scheme == "http" || scheme == "https") && host.contains('.') && !host.contains(' ')
   }
 
+  fun getPathExtension(url: String): String {
+    val path = runCatching { Uri.parse(url).path?.lowercase() }.getOrNull() ?: return ""
+    return path.substringAfterLast('.', "")
+  }
+
+  fun isDirectMp4Url(url: String): Boolean {
+    val ext = getPathExtension(url)
+    return ext == "mp4" || ext == "m4v"
+  }
+
+  fun isDirectWebmUrl(url: String): Boolean {
+    return getPathExtension(url) == "webm"
+  }
+
   fun isDirectMediaFileUrl(url: String): Boolean {
-    val path = runCatching { Uri.parse(url).path?.lowercase() }.getOrNull() ?: return false
-    val ext = path.substringAfterLast('.', "")
-    return ext in directVideoExtensions
+    return getPathExtension(url) in directVideoExtensions
   }
 
   fun identifyPlatform(url: String): VideoPlatform {
-    if (isDirectMediaFileUrl(url)) {
-      return VideoPlatform.DIRECT_MEDIA
-    }
+    if (isDirectMp4Url(url)) return VideoPlatform.DIRECT_MP4
+    if (isDirectWebmUrl(url)) return VideoPlatform.DIRECT_WEBM
+    if (isDirectMediaFileUrl(url)) return VideoPlatform.DIRECT_MEDIA
+
     val host = runCatching { Uri.parse(url).host?.lowercase() }.getOrNull().orEmpty()
     return when {
       host == "youtu.be" || host.endsWith("youtube.com") || host.endsWith("youtube-nocookie.com") ->

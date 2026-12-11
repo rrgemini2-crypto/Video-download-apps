@@ -12,6 +12,17 @@ sealed class AppError(
       messageBn = "অবৈধ লিংক। অনুগ্রহ করে একটি সঠিক http/https ভিডিও লিংক দিন।",
     )
 
+  data class PlatformNotAuthorized(
+    val platformName: String,
+    val customMessageEn: String,
+    val customMessageBn: String,
+  ) :
+    AppError(
+      code = "PLATFORM_NOT_AUTHORIZED_${platformName.uppercase().replace(" ", "_")}",
+      messageEn = customMessageEn,
+      messageBn = customMessageBn,
+    )
+
   data class UnsupportedPlatform(val platformName: String) :
     AppError(
       code = "UNSUPPORTED_PLATFORM",
@@ -52,8 +63,10 @@ sealed class AppError(
   data object PermissionDenied :
     AppError(
       code = "PERMISSION_DENIED",
-      messageEn = "Required permission was denied. Enable notifications in Settings for background alerts.",
-      messageBn = "প্রয়োজনীয় অনুমতি প্রত্যাখ্যান করা হয়েছে। ব্যাকগ্রাউন্ড নোটিফিকেশনের জন্য সেটিংস থেকে অনুমতি দিন।",
+      messageEn =
+        "Required permission was denied. Enable notifications in Settings for background alerts.",
+      messageBn =
+        "প্রয়োজনীয় অনুমতি প্রত্যাখ্যান করা হয়েছে। ব্যাকগ্রাউন্ড নোটিফিকেশনের জন্য সেটিংস থেকে অনুমতি দিন।",
     )
 
   data class HttpError(val httpCode: Int) :

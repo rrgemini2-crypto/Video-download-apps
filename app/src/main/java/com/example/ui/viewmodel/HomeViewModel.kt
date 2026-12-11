@@ -10,6 +10,7 @@ import com.example.model.UrlAnalysisResult
 import com.example.model.VideoMetadata
 import com.example.model.VideoPlatform
 import com.example.model.VideoQualityOption
+import com.example.network.UrlAnalyzer
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,12 +23,14 @@ import kotlinx.coroutines.launch
 
 data class HomeUiState(
   val urlInput: String = "",
+  val detectedInputPlatform: VideoPlatform? = null,
   val isProcessing: Boolean = false,
   val resolvedMetadata: VideoMetadata? = null,
   val error: AppError? = null,
   val detectedPlatformForError: VideoPlatform? = null,
   val previewTitleForError: String? = null,
   val previewThumbForError: String? = null,
+  val previewDurationMsForError: Long = 0L,
   val selectedPlatformShortcut: VideoPlatform? = null,
 )
 
@@ -55,13 +58,17 @@ class HomeViewModel(private val app: ClipVaultApplication) : ViewModel() {
     )
 
   fun onUrlChanged(newUrl: String) {
+    val detected = detectPlatformIfValid(newUrl)
     _uiState.update {
       it.copy(
         urlInput = newUrl,
+        detectedInputPlatform = detected,
+        resolvedMetadata = if (newUrl.trim() != it.urlInput.trim()) null else it.resolvedMetadata,
         error = null,
         detectedPlatformForError = null,
         previewTitleForError = null,
         previewThumbForError = null,
+        previewDurationMsForError = 0L,
       )
     }
   }
@@ -71,13 +78,17 @@ class HomeViewModel(private val app: ClipVaultApplication) : ViewModel() {
       viewModelScope.launch { _events.emit(HomeEvent.ShowToast("Clipboard is empty")) }
       return
     }
+    val trimmed = pastedText.trim()
     _uiState.update {
       it.copy(
-        urlInput = pastedText.trim(),
+        urlInput = trimmed,
+        detectedInputPlatform = detectPlatformIfValid(trimmed),
+        resolvedMetadata = null,
         error = null,
         detectedPlatformForError = null,
         previewTitleForError = null,
         previewThumbForError = null,
+        previewDurationMsForError = 0L,
       )
     }
   }
@@ -100,20 +111,27 @@ class HomeViewModel(private val app: ClipVaultApplication) : ViewModel() {
   fun processUrl(overrideUrl: String? = null) {
     val targetUrl = (overrideUrl ?: _uiState.value.urlInput).trim()
     if (overrideUrl != null) {
-      _uiState.update { it.copy(urlInput = targetUrl) }
+      _uiState.update {
+        it.copy(
+          urlInput = targetUrl,
+          detectedInputPlatform = detectPlatformIfValid(targetUrl),
+        )
+      }
     }
     if (targetUrl.isBlank()) {
-      _uiState.update { it.copy(error = AppError.InvalidUrl) }
+      _uiState.update { it.copy(error = AppError.InvalidUrl, resolvedMetadata = null) }
       return
     }
     viewModelScope.launch {
       _uiState.update {
         it.copy(
           isProcessing = true,
+          resolvedMetadata = null,
           error = null,
           detectedPlatformForError = null,
           previewTitleForError = null,
           previewThumbForError = null,
+          previewDurationMsForError = 0L,
         )
       }
       when (val result = app.mediaMetadataResolver.resolve(targetUrl)) {
@@ -121,24 +139,33 @@ class HomeViewModel(private val app: ClipVaultApplication) : ViewModel() {
           _uiState.update {
             it.copy(
               isProcessing = false,
+              detectedInputPlatform = result.metadata.platform,
               resolvedMetadata = result.metadata,
               error = null,
             )
           }
-          _events.emit(HomeEvent.NavigateToPreview)
         }
         is UrlAnalysisResult.Failure -> {
           _uiState.update {
             it.copy(
               isProcessing = false,
+              detectedInputPlatform = result.detectedPlatform ?: it.detectedInputPlatform,
+              resolvedMetadata = null,
               error = result.error,
               detectedPlatformForError = result.detectedPlatform,
               previewTitleForError = result.previewTitle,
               previewThumbForError = result.previewThumbnail,
+              previewDurationMsForError = result.previewDurationMs,
             )
           }
         }
       }
+    }
+  }
+
+  fun openFullPreview() {
+    if (_uiState.value.resolvedMetadata != null) {
+      viewModelScope.launch { _events.emit(HomeEvent.NavigateToPreview) }
     }
   }
 
@@ -156,7 +183,7 @@ class HomeViewModel(private val app: ClipVaultApplication) : ViewModel() {
 
   fun startDownload(metadata: VideoMetadata, quality: VideoQualityOption) {
     viewModelScope.launch {
-      when (val result = app.downloadManagerEngine.enqueueDownload(metadata, quality)) {
+      when (val result = app.videoDownloadManager.enqueueDownload(metadata, quality)) {
         is EnqueueResult.Enqueued -> {
           _events.emit(HomeEvent.ShowToast("Added ${quality.format} ${quality.resolution} to Progress"))
           _events.emit(HomeEvent.NavigateToProgress)
@@ -165,6 +192,15 @@ class HomeViewModel(private val app: ClipVaultApplication) : ViewModel() {
           _events.emit(HomeEvent.ShowToast(result.error.messageEn))
         }
       }
+    }
+  }
+
+  private fun detectPlatformIfValid(raw: String): VideoPlatform? {
+    val normalized = UrlAnalyzer.normalizeUrl(raw)
+    return if (UrlAnalyzer.isValidHttpUrl(normalized)) {
+      UrlAnalyzer.identifyPlatform(normalized)
+    } else {
+      null
     }
   }
 }

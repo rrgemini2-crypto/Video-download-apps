@@ -272,8 +272,11 @@ fun ClipVaultAppRoot(
       ) {
         composable<HomeRoute> {
           val homeState by homeViewModel.uiState.collectAsStateWithLifecycle()
+          val allDownloads by homeViewModel.allDownloads.collectAsStateWithLifecycle()
           HomeScreen(
             uiState = homeState,
+            existingDownloads = allDownloads,
+            settings = settings,
             onUrlChanged = homeViewModel::onUrlChanged,
             onPasteUrl = homeViewModel::onPasteUrl,
             onClearUrl = homeViewModel::onClearUrl,
@@ -281,6 +284,8 @@ fun ClipVaultAppRoot(
             onRefresh = homeViewModel::refreshCurrentState,
             onOpenSettings = { navController.navigate(SettingsRoute) },
             onPlatformClick = homeViewModel::onPlatformShortcutClicked,
+            onDownloadQuality = homeViewModel::startDownload,
+            onOpenFullPreview = homeViewModel::openFullPreview,
           )
         }
 
