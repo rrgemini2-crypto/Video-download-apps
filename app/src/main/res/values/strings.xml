@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">ClipVault</string>
+    <string name="tab_home">HOME</string>
+    <string name="tab_progress">PROGRESS</string>
+    <string name="tab_finished">FINISHED</string>
+    <string name="url_placeholder">Paste Video Link Here</string>
+    <string name="paste">Paste</string>
+    <string name="clear">Clear</string>
+    <string name="process_url">Process URL</string>
+    <string name="no_active_downloads">No Active Downloads</string>
+    <string name="notification_channel_progress">Active Downloads</string>
+    <string name="notification_channel_complete">Completed Downloads</string>
+</resources>

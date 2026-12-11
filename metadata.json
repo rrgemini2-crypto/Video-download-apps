@@ -1,0 +1,6 @@
+{
+  "name": "ClipVault",
+  "description": "Professional Android video downloader with an internal background download manager, Room persistence, MediaStore library, and integrated Media3 ExoPlayer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
